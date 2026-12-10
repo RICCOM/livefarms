@@ -1,14 +1,19 @@
 # Python
 __pycache__/
 *.py[cod]
+*.pyo
 .venv/
 venv/
+
+# Flask
+instance/
 
 # Node
 node_modules/
 dist/
+.vite/
 
-# Environment secrets
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
@@ -18,12 +23,19 @@ dist/
 .coverage
 htmlcov/
 
-# Editors
-.vscode/
-.idea/
-
-# Operating system
-.DS_Store
+# Database
+*.sqlite3
 
 # Logs
 *.log
+
+# IDE
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Build artifacts
+build/
+*.egg-info/
