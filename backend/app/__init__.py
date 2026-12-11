@@ -17,10 +17,15 @@ def create_app(config_class=Config):
     migrate.init_app(app, db)
 
     from app.routes.health import health_bp
+    from app.routes.auth import auth_bp
 
     app.register_blueprint(
         health_bp,
         url_prefix="/api/v1"
+    )
+    app.register_blueprint(
+        auth_bp,
+        url_prefix="/api/v1/auth"
     )
 
     return app
