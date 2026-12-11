@@ -5,8 +5,10 @@ from datetime import datetime, timezone
 
 from sqlalchemy.orm import relationship
 
-from app.extensions import db
+from werkzeug.security import generate_password_hash, check_password_hash
 
+
+from app.extensions import db
 
 class User(db.Model):
     __tablename__ = "users"
@@ -71,6 +73,14 @@ class User(db.Model):
         back_populates="owner",
         lazy="select"
     )
+
+    def set_password(self, password):
+        """Hash and store a user's password."""
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        """Verify a password against the stored hash."""
+        return check_password_hash(self.password_hash, password)
 
     def __repr__(self):
         return f"<User {self.email}>"
