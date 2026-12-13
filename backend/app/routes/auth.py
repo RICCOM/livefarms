@@ -1,7 +1,11 @@
-
 from flask import Blueprint, request, jsonify
 from sqlalchemy.exc import IntegrityError
 from email_validator import validate_email, EmailNotValidError
+from flask_jwt_extended import (
+    create_access_token,
+    jwt_required,
+    get_jwt_identity
+)
 
 from app.extensions import db
 from app.models.user import User
@@ -135,27 +139,105 @@ def register_user():
             "role": user.role
         }
     }), 201
-def test_invalid_email_is_rejected(client, registration_data):
-    registration_data["email"] = "invalid-email"
+@auth_bp.post("/login")
+def login_user():
 
-    response = client.post(
-        "/api/v1/auth/register",
-        json=registration_data
+    # 1. Read JSON request
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "error": "A valid JSON request body is required."
+        }), 400
+
+    # 2. Validate required fields
+    email = data.get("email")
+    password = data.get("password")
+
+    if not isinstance(email, str) or not email.strip():
+        return jsonify({
+            "error": "Email is required."
+        }), 400
+
+    if not isinstance(password, str) or not password:
+        return jsonify({
+            "error": "Password is required."
+        }), 400
+
+    # 3. Normalize email
+    email = email.strip().lower()
+
+    try:
+        email = validate_email(
+            email,
+            check_deliverability=False
+        ).normalized.lower()
+
+    except EmailNotValidError:
+        return jsonify({
+            "error": "Invalid email or password."
+        }), 401
+
+    # 4. Find user
+    user = User.query.filter_by(email=email).first()
+
+    # 5. Verify credentials and account status
+    if (
+        user is None
+        or not user.is_active
+        or not user.check_password(password)
+    ):
+        return jsonify({
+            "error": "Invalid email or password."
+        }), 401
+
+    # 6. Generate JWT access token
+    access_token = create_access_token(
+        identity=str(user.id),
+        additional_claims={
+            "role": user.role
+        }
     )
 
-    assert response.status_code == 400
-    assert response.json["error"] == "Please provide a valid email address."
+    # 7. Return response
+    return jsonify({
+        "message": "Login successful.",
+        "access_token": access_token,
+        "token_type": "Bearer",
+        "expires_in": 1800,
+        "user": {
+            "id": user.id,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "email": user.email,
+            "role": user.role
+        }
+    }), 200
 
+@auth_bp.get("/me")
+@jwt_required()
+def get_current_user():
 
-def test_password_exceeding_maximum_length_is_rejected(
-    client, registration_data
-):
-    registration_data["password"] = "A" * 129
+    # 1. Get the user ID from the JWT
+    user_id = get_jwt_identity()
 
-    response = client.post(
-        "/api/v1/auth/register",
-        json=registration_data
-    )
+    # 2. Find the user in the database
+    user = db.session.get(User, int(user_id))
 
-    assert response.status_code == 400
-    assert response.json["error"] == "Password cannot exceed 128 characters."
+    # 3. Check whether the account still exists and is active
+    if user is None or not user.is_active:
+        return jsonify({
+            "error": "User account not found or inactive."
+        }), 401
+
+    # 4. Return the authenticated user's profile
+    return jsonify({
+        "user": {
+            "id": user.id,
+            "first_name": user.first_name,
+            "last_name": user.last_name,
+            "email": user.email,
+            "phone_number": user.phone_number,
+            "role": user.role
+        }
+    }), 200

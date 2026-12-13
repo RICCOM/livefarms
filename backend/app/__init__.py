@@ -2,7 +2,7 @@ from flask import Flask
 from dotenv import load_dotenv
 
 from app.config.settings import Config
-from app.extensions import db, migrate
+from app.extensions import db, migrate, jwt
 from app import models
 
 def create_app(config_class=Config):
@@ -15,6 +15,7 @@ def create_app(config_class=Config):
 
     db.init_app(app)
     migrate.init_app(app, db)
+    jwt.init_app(app)
 
     from app.routes.health import health_bp
     from app.routes.auth import auth_bp
