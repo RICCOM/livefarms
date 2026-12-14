@@ -5,6 +5,7 @@ from app.routes.farm_managers import farm_manager_bp
 from app.config.settings import Config
 from app.extensions import db, migrate, jwt
 from app import models
+from app.routes.farms import farms_bp
 
 def create_app(config_class=Config):
 
@@ -32,6 +33,11 @@ def create_app(config_class=Config):
     app.register_blueprint(
         farm_manager_bp,
         url_prefix="/api/v1"
-)
+    )
+    app.register_blueprint(
+        farms_bp,
+        url_prefix="/api/v1"
+    )
+
 
     return app
