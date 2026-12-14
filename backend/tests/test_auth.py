@@ -1,3 +1,6 @@
+from flask import jsonify
+
+from app.decorators import role_required
 import pytest
 
 from app import create_app, db
@@ -15,6 +18,24 @@ class TestConfig:
 @pytest.fixture
 def app():
     app = create_app(TestConfig)
+
+    # Test-only endpoint for farmers
+    @app.get("/test/rbac/farmer")
+    @role_required("farmer")
+    def farmer_resource():
+        return jsonify({"message": "Farmer access granted."}), 200
+
+    # Test-only endpoint for farm managers
+    @app.get("/test/rbac/farm-manager")
+    @role_required("farm_manager")
+    def farm_manager_resource():
+        return jsonify({"message": "Farm manager access granted."}), 200
+
+    # Test-only endpoint for administrators
+    @app.get("/test/rbac/admin")
+    @role_required("admin")
+    def admin_resource():
+        return jsonify({"message": "Admin access granted."}), 200
 
     with app.app_context():
         db.create_all()
@@ -281,3 +302,138 @@ def test_profile_endpoint_rejects_invalid_token(client):
     )
 
     assert response.status_code == 422
+
+def create_authenticated_user(app, client, role):
+    """Create a test user and return a valid JWT."""
+
+    with app.app_context():
+        user = User(
+            first_name="Test",
+            last_name="User",
+            email=f"{role}@example.com",
+            phone_number={
+                "farmer": "+254700000001",
+                "farm_manager": "+254700000002",
+                "admin": "+254700000003"
+            }[role],
+            role=role
+        )
+
+        user.set_password("SecureTestPassword123!")
+
+        db.session.add(user)
+        db.session.commit()
+
+    login_response = client.post(
+        "/api/v1/auth/login",
+        json={
+            "email": f"{role}@example.com",
+            "password": "SecureTestPassword123!"
+        }
+    )
+
+    assert login_response.status_code == 200
+
+    return login_response.json["access_token"]
+
+
+@pytest.mark.parametrize(
+    "user_role, endpoint, expected_status",
+    [
+        ("farmer", "/test/rbac/farmer", 200),
+        ("farmer", "/test/rbac/farm-manager", 403),
+        ("farmer", "/test/rbac/admin", 403),
+
+        ("farm_manager", "/test/rbac/farmer", 403),
+        ("farm_manager", "/test/rbac/farm-manager", 200),
+        ("farm_manager", "/test/rbac/admin", 403),
+
+        ("admin", "/test/rbac/farmer", 403),
+        ("admin", "/test/rbac/farm-manager", 403),
+        ("admin", "/test/rbac/admin", 200),
+    ]
+)
+def test_role_permissions(
+    app, client, user_role, endpoint, expected_status
+):
+    token = create_authenticated_user(
+        app, client, user_role
+    )
+
+    response = client.get(
+        endpoint,
+        headers={
+            "Authorization": f"Bearer {token}"
+        }
+    )
+
+    assert response.status_code == expected_status
+
+
+def test_role_change_takes_effect_without_new_token(app, client):
+    token = create_authenticated_user(app, client, "farmer")
+
+    # Change the user's role directly in the database
+    with app.app_context():
+        user = User.query.filter_by(
+            email="farmer@example.com"
+        ).first()
+
+        user.role = "admin"
+        db.session.commit()
+
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # The existing token now has admin permissions
+    admin_response = client.get(
+        "/test/rbac/admin",
+        headers=headers
+    )
+
+    assert admin_response.status_code == 200
+
+    # The existing token no longer has farmer permissions
+    farmer_response = client.get(
+        "/test/rbac/farmer",
+        headers=headers
+    )
+
+    assert farmer_response.status_code == 403
+
+
+def test_inactive_user_cannot_access_protected_endpoint(app, client):
+    token = create_authenticated_user(app, client, "farmer")
+
+    with app.app_context():
+        user = User.query.filter_by(
+            email="farmer@example.com"
+        ).first()
+
+        user.is_active = False
+        db.session.commit()
+
+    response = client.get(
+        "/test/rbac/farmer",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 401
+
+
+def test_deleted_user_cannot_access_protected_endpoint(app, client):
+    token = create_authenticated_user(app, client, "farmer")
+
+    with app.app_context():
+        user = User.query.filter_by(
+            email="farmer@example.com"
+        ).first()
+
+        db.session.delete(user)
+        db.session.commit()
+
+    response = client.get(
+        "/test/rbac/farmer",
+        headers={"Authorization": f"Bearer {token}"}
+    )
+
+    assert response.status_code == 401
