@@ -1,5 +1,6 @@
 from flask import Flask
 from dotenv import load_dotenv
+from app.routes.farm_managers import farm_manager_bp
 
 from app.config.settings import Config
 from app.extensions import db, migrate, jwt
@@ -28,5 +29,9 @@ def create_app(config_class=Config):
         auth_bp,
         url_prefix="/api/v1/auth"
     )
+    app.register_blueprint(
+        farm_manager_bp,
+        url_prefix="/api/v1"
+)
 
     return app

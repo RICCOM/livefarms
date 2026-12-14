@@ -73,7 +73,19 @@ class User(db.Model):
         back_populates="owner",
         lazy="select"
     )
+    farm_manager_assignments = relationship(
+        "FarmManagerAssignment",
+        foreign_keys="FarmManagerAssignment.user_id",
+        back_populates="manager",
+        lazy="select"
+    )
 
+    created_farm_manager_assignments = relationship(
+        "FarmManagerAssignment",
+        foreign_keys="FarmManagerAssignment.assigned_by_id",
+        back_populates="assigned_by",
+        lazy="select"
+    )
     def set_password(self, password):
         """Hash and store a user's password."""
         self.password_hash = generate_password_hash(password)

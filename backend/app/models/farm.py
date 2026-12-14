@@ -87,6 +87,10 @@ class Farm(db.Model):
         "Boarding",
         back_populates="farm"
     )
-
+    manager_assignments = relationship(
+        "FarmManagerAssignment",
+        back_populates="farm",
+        lazy="select"
+)
     def __repr__(self):
         return f"<Farm {self.name}>"
