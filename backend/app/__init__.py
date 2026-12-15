@@ -6,6 +6,7 @@ from app.config.settings import Config
 from app.extensions import db, migrate, jwt
 from app import models
 from app.routes.farms import farms_bp
+from app.routes.animal_care import animal_care_bp
 
 def create_app(config_class=Config):
 
@@ -36,6 +37,14 @@ def create_app(config_class=Config):
     )
     app.register_blueprint(
         farms_bp,
+        url_prefix="/api/v1"
+    )
+    app.register_blueprint(
+    animal_care_bp,
+    url_prefix="/api/v1"
+)
+    app.register_blueprint(
+        animal_care_bp,
         url_prefix="/api/v1"
     )
 
