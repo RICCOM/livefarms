@@ -91,6 +91,11 @@ class Farm(db.Model):
         "FarmManagerAssignment",
         back_populates="farm",
         lazy="select"
+    )
+    care_records = relationship(
+    "AnimalCareRecord",
+    back_populates="farm",
+    lazy="select"
 )
     def __repr__(self):
         return f"<Farm {self.name}>"

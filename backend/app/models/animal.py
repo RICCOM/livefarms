@@ -101,6 +101,11 @@ class Animal(db.Model):
         "Boarding",
         back_populates="animal"
     )
+    care_records = relationship(
+    "AnimalCareRecord",
+    back_populates="animal",
+    lazy="select"
+    )
 
     def __repr__(self):
         return f"<Animal {self.tag_number}>"
