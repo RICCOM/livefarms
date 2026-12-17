@@ -7,7 +7,7 @@ from app.models.investment import Investment, InvestmentParticipation
 from app.models.payment import Payment
 from app.models.farm_manager_assignment import FarmManagerAssignment
 from app.models.animal_care_record import AnimalCareRecord
-
+from app.models.farm_rate_history import FarmRateHistory
 
 __all__ = [
     "User",
@@ -18,5 +18,6 @@ __all__ = [
     "InvestmentParticipation",
     "Payment",
     "FarmManagerAssignment",
-    "AnimalCareRecord"
+    "AnimalCareRecord",
+    "FarmRateHistory"
 ]

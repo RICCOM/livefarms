@@ -86,6 +86,12 @@ class User(db.Model):
         back_populates="assigned_by",
         lazy="select"
     )
+    created_farm_rate_changes = relationship(
+        "FarmRateHistory",
+        foreign_keys="FarmRateHistory.changed_by_id",
+        back_populates="changed_by",
+        lazy="select"
+    )
     def set_password(self, password):
         """Hash and store a user's password."""
         self.password_hash = generate_password_hash(password)

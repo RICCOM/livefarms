@@ -63,7 +63,26 @@ class Farm(db.Model):
         nullable=False,
         default="pending"
     )
+    monthly_rate = db.Column(
+        db.Numeric(12, 2),
+        nullable=True
+    )
 
+    currency = db.Column(
+        db.String(3),
+        nullable=False,
+        default="KES"
+    )
+
+    rate_last_reviewed_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=True
+    )
+
+    rate_updated_at = db.Column(
+        db.DateTime(timezone=True),
+        nullable=True
+    )
     created_at = db.Column(
         db.DateTime(timezone=True),
         nullable=False,
@@ -97,5 +116,12 @@ class Farm(db.Model):
     back_populates="farm",
     lazy="select"
 )
+    rate_history = relationship(
+        "FarmRateHistory",
+        back_populates="farm",
+        lazy="select",
+        order_by="FarmRateHistory.created_at.desc()",
+        cascade="all, delete-orphan"
+    )
     def __repr__(self):
         return f"<Farm {self.name}>"
