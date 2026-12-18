@@ -10,7 +10,7 @@ from app.routes.farm_managers import farm_manager_bp
 from app.routes.farms import farms_bp
 from app.routes.animal_care import animal_care_bp
 from app.routes.animals import animals_bp
-# from app.routes.boardings import boardings_bp
+from app.routes.boardings import boardings_bp
 
 def create_app(config_class=Config):
     load_dotenv()
@@ -50,9 +50,9 @@ def create_app(config_class=Config):
         animals_bp,
         url_prefix="/api/v1"
     )
-#     # app.register_blueprint(
-#     # boardings_bp,
-#     # url_prefix="/api/v1"
-# )
+    app.register_blueprint(
+        boardings_bp,
+        url_prefix="/api/v1"
+    )
 
     return app
