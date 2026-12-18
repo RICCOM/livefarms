@@ -68,7 +68,7 @@ class Boarding(db.Model):
     # Agreed recurring boarding charge
     agreed_monthly_rate = db.Column(
         db.Numeric(12, 2),
-        nullable=False
+        nullable=True
     )
 
     currency = db.Column(
@@ -239,6 +239,14 @@ class Boarding(db.Model):
         back_populates="boarding",
         lazy="select"
     )
+    rate_proposals = relationship(
+        "BoardingRateProposal",
+        back_populates="boarding",
+        lazy="select",
+        order_by="BoardingRateProposal.proposed_at.desc()",
+        cascade="all, delete-orphan",
+    )
+
 
     def __repr__(self):
         return (

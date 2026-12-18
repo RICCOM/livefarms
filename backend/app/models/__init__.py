@@ -8,16 +8,16 @@ from app.models.payment import Payment
 from app.models.farm_manager_assignment import FarmManagerAssignment
 from app.models.animal_care_record import AnimalCareRecord
 from app.models.farm_rate_history import FarmRateHistory
+from app.models.boarding_rate_proposal import BoardingRateProposal
 
 __all__ = [
     "User",
     "Farm",
     "Animal",
     "Boarding",
-    "Investment",
-    "InvestmentParticipation",
     "Payment",
     "FarmManagerAssignment",
     "AnimalCareRecord",
-    "FarmRateHistory"
+    "FarmRateHistory",
+    "BoardingRateProposal",
 ]
