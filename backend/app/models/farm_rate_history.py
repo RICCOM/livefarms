@@ -12,9 +12,20 @@ class FarmRateHistory(db.Model):
 
     farm_id = db.Column(
         db.Integer,
-        db.ForeignKey("farms.id"),
+        db.ForeignKey("farms.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+
+    original_farm_id = db.Column(
+        db.Integer,
         nullable=False,
-        index=True
+        index=True,
+    )
+
+    farm_name_snapshot = db.Column(
+        db.String(150),
+        nullable=False,
     )
 
     previous_rate = db.Column(

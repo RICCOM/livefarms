@@ -6,6 +6,7 @@ from app import create_app, db
 from app.models import User, Farm
 from app.models import FarmRateHistory
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import event
 
 
 class TestConfig:
@@ -16,16 +17,30 @@ class TestConfig:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
 
+
 @pytest.fixture
 def app():
     app = create_app(TestConfig)
 
     with app.app_context():
+
+        if db.engine.dialect.name == "sqlite":
+
+            @event.listens_for(db.engine, "connect")
+            def enable_sqlite_foreign_keys(
+                dbapi_connection,
+                connection_record,
+            ):
+                cursor = dbapi_connection.cursor()
+                cursor.execute("PRAGMA foreign_keys=ON")
+                cursor.close()
+
         db.create_all()
+
         yield app
+
         db.session.remove()
         db.drop_all()
-
 
 @pytest.fixture
 def records(app):
@@ -250,3 +265,106 @@ def test_failed_database_commit_rolls_back_rate_and_history(
     assert farm.monthly_rate == Decimal("5000.00")
     assert len(farm.rate_history) == 1
     assert farm.rate_history[0].new_rate == Decimal("5000.00")
+def test_deleting_farm_preserves_unloaded_rate_history(records):
+    farm = records["farm"]
+    owner = records["owner"]
+
+    # Create two pricing history entries.
+    set_farm_rate(owner, farm.id, Decimal("5000.00"))
+    set_farm_rate(
+        owner,
+        farm.id,
+        Decimal("6500.00"),
+        change_reason="Increased operating costs",
+    )
+
+    farm_id = farm.id
+    farm_name = farm.name
+    owner_id = owner.id
+
+    # Capture history before deleting the farm.
+    history_records = list(
+        db.session.query(FarmRateHistory)
+        .filter_by(original_farm_id=farm_id)
+        .all()
+    )
+
+    expected = [
+        {
+            "id": record.id,
+            "previous_rate": record.previous_rate,
+            "new_rate": record.new_rate,
+            "currency": record.currency,
+            "changed_by_id": record.changed_by_id,
+            "change_reason": record.change_reason,
+            "created_at": record.created_at,
+        }
+        for record in history_records
+    ]
+
+    # Ensure the farm's relationship collection is unloaded.
+    db.session.expire(farm, ["rate_history"])
+
+    assert "rate_history" not in farm.__dict__
+
+    db.session.delete(farm)
+    db.session.commit()
+
+    # Reload history independently of the deleted farm.
+    preserved = (
+        db.session.query(FarmRateHistory)
+        .filter_by(original_farm_id=farm_id)
+        .order_by(FarmRateHistory.created_at.asc())
+        .all()
+    )
+
+    assert len(preserved) == 2
+
+    for record, original in zip(preserved, expected):
+        assert record.id == original["id"]
+        assert record.farm_id is None
+        assert record.original_farm_id == farm_id
+        assert record.farm_name_snapshot == farm_name
+        assert record.previous_rate == original["previous_rate"]
+        assert record.new_rate == original["new_rate"]
+        assert record.currency == original["currency"]
+        assert record.changed_by_id == owner_id
+        assert record.changed_by_id == original["changed_by_id"]
+        assert record.change_reason == original["change_reason"]
+        assert record.created_at == original["created_at"]
+
+def test_deleting_farm_preserves_loaded_rate_history(records):
+    farm = records["farm"]
+    owner = records["owner"]
+
+    set_farm_rate(owner, farm.id, Decimal("5000.00"))
+    set_farm_rate(owner, farm.id, Decimal("6500.00"))
+
+    farm_id = farm.id
+    farm_name = farm.name
+
+    # Explicitly load the relationship before deleting the farm.
+    history_records = list(farm.rate_history)
+
+    assert len(history_records) == 2
+
+    expected_ids = {record.id for record in history_records}
+
+    db.session.delete(farm)
+    db.session.commit()
+
+    preserved = (
+        db.session.query(FarmRateHistory)
+        .filter_by(original_farm_id=farm_id)
+        .all()
+    )
+
+    assert len(preserved) == 2
+
+    for record in preserved:
+        assert record.id in expected_ids
+        assert record.farm_id is None
+        assert record.original_farm_id == farm_id
+        assert record.farm_name_snapshot == farm_name
+
+    assert {record.id for record in preserved} == expected_ids

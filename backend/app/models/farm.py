@@ -1,6 +1,5 @@
 
 from datetime import datetime, timezone
-
 from sqlalchemy.orm import relationship
 
 from app.extensions import db
@@ -112,16 +111,18 @@ class Farm(db.Model):
         lazy="select"
     )
     care_records = relationship(
-    "AnimalCareRecord",
-    back_populates="farm",
-    lazy="select"
-)
+        "AnimalCareRecord",
+        back_populates="farm",
+        lazy="select",
+    )
+
     rate_history = relationship(
         "FarmRateHistory",
         back_populates="farm",
         lazy="select",
         order_by="FarmRateHistory.created_at.desc()",
-        cascade="all, delete-orphan"
+        passive_deletes=True,
     )
+
     def __repr__(self):
         return f"<Farm {self.name}>"

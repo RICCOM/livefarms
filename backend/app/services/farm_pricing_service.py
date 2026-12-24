@@ -87,6 +87,8 @@ def set_farm_rate(actor, farm_id, rate, change_reason=None):
     # 8. Create immutable pricing history entry
     history = FarmRateHistory(
         farm_id=farm.id,
+        original_farm_id=farm.id,
+        farm_name_snapshot=farm.name,
         previous_rate=previous_rate,
         new_rate=new_rate,
         currency=farm.currency,
