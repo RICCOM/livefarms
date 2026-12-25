@@ -1,80 +1,110 @@
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+} from 'react-router'
+
+import AppLayout from './components/layout/AppLayout'
+import DashboardPage from './pages/DashboardPage'
+import SectionPage from './pages/SectionPage'
 
 function App() {
   return (
-    <main className="flex min-h-screen flex-col">
-      <header className="border-b border-green-100 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <a href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-700 text-xl text-white">
-              P
-            </div>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route index element={<Navigate to="/dashboard" replace />} />
 
-            <div>
-              <h1 className="text-lg font-bold tracking-tight text-green-950">
-                Partner LiveFarms
-              </h1>
-              <p className="text-xs text-gray-500">
-                Livestock Infrastructure Platform
-              </p>
-            </div>
-          </a>
+          <Route path="dashboard" element={<DashboardPage />} />
 
-          <span className="rounded-full bg-green-50 px-4 py-2 text-sm font-medium text-green-800">
-            Platform development
-          </span>
-        </div>
-      </header>
+          <Route
+            path="farms"
+            element={
+              <SectionPage
+                title="My Farms"
+                description="Manage farm information and infrastructure."
+              />
+            }
+          />
 
-      <section className="flex flex-1 items-center justify-center px-6 py-20">
-        <div className="max-w-3xl text-center">
-          <span className="inline-flex rounded-full bg-green-100 px-4 py-2 text-sm font-semibold text-green-800">
-            Welcome to Partner LiveFarms
-          </span>
+          <Route
+            path="livestock"
+            element={
+              <SectionPage
+                title="Livestock"
+                description="Manage registered animals and livestock records."
+              />
+            }
+          />
 
-          <h2 className="mt-8 text-4xl font-bold tracking-tight text-green-950 sm:text-6xl">
-            Connecting livestock owners with farm infrastructure.
-          </h2>
+          <Route
+            path="boarding"
+            element={
+              <SectionPage
+                title="Boarding"
+                description="Manage livestock boarding requests and agreements."
+              />
+            }
+          />
 
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-gray-600">
-            A digital platform for managing livestock, farms, boarding
-            services, animal care and agricultural investments.
-          </p>
+          <Route
+            path="investments"
+            element={
+              <SectionPage
+                title="Investments"
+                description="Manage livestock investment activities."
+              />
+            }
+          />
 
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <div className="rounded-xl border border-green-100 bg-white px-6 py-4 shadow-sm">
-              <p className="text-sm font-medium text-gray-500">
-                Frontend
-              </p>
-              <p className="mt-1 font-semibold text-green-800">
-                React + Vite
-              </p>
-            </div>
+          <Route
+            path="animal-care"
+            element={
+              <SectionPage
+                title="Animal Care"
+                description="Manage animal health and care records."
+              />
+            }
+          />
 
-            <div className="rounded-xl border border-green-100 bg-white px-6 py-4 shadow-sm">
-              <p className="text-sm font-medium text-gray-500">
-                Styling
-              </p>
-              <p className="mt-1 font-semibold text-green-800">
-                Tailwind CSS 4
-              </p>
-            </div>
+          <Route
+            path="users"
+            element={
+              <SectionPage
+                title="Users"
+                description="Manage platform users."
+              />
+            }
+          />
 
-            <div className="rounded-xl border border-green-100 bg-white px-6 py-4 shadow-sm">
-              <p className="text-sm font-medium text-gray-500">
-                Backend
-              </p>
-              <p className="mt-1 font-semibold text-green-800">
-                Flask API
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+          <Route
+            path="reports"
+            element={
+              <SectionPage
+                title="Reports"
+                description="View platform reports."
+              />
+            }
+          />
 
-      <footer className="border-t border-green-100 bg-white px-6 py-6 text-center text-sm text-gray-500">
-        © {new Date().getFullYear()} Partner LiveFarms. All rights reserved.
-      </footer>
-    </main>
+          <Route
+            path="settings"
+            element={
+              <SectionPage
+                title="Settings"
+                description="Manage your workspace preferences."
+              />
+            }
+          />
+        </Route>
+
+        <Route
+          path="*"
+          element={<Navigate to="/dashboard" replace />}
+        />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
