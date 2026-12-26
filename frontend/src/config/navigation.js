@@ -10,8 +10,6 @@ import {
   Settings,
 } from 'lucide-react'
 
-export const PREVIEW_ROLE = 'farmer'
-
 export const NAVIGATION_BY_ROLE = {
   farmer: [
     { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -40,4 +38,15 @@ export const NAVIGATION_BY_ROLE = {
     { label: 'Reports', path: '/reports', icon: BarChart3 },
     { label: 'Settings', path: '/settings', icon: Settings },
   ],
+}
+
+export function normalizeRole(role) {
+  const roleMap = {
+    farmer: 'farmer',
+    farm_manager: 'manager',
+    manager: 'manager',
+    admin: 'admin',
+  }
+
+  return roleMap[role] ?? null
 }

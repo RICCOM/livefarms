@@ -79,13 +79,13 @@ function Sidebar({ role, isOpen, onClose }) {
         </div>
 
         <div className="mt-auto border-t border-slate-100 p-5">
-          <p className="text-xs text-slate-400">
-            Partner LiveFarms
-          </p>
-          <p className="mt-1 text-xs font-medium text-slate-600">
-            Platform preview
-          </p>
-        </div>
+  <p className="text-xs text-slate-400">
+    Partner LiveFarms
+  </p>
+  <p className="mt-1 text-xs font-medium text-slate-600">
+    Livestock Infrastructure Platform
+  </p>
+</div>
       </aside>
     </>
   )
