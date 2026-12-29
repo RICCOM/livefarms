@@ -1,4 +1,3 @@
-
 import {
   BrowserRouter,
   Navigate,
@@ -11,6 +10,7 @@ import ProtectedRoute from './components/auth/ProtectedRoute'
 import RoleRoute from './components/auth/RoleRoute'
 import AppLayout from './components/layout/AppLayout'
 
+import LandingPage from './pages/LandingPage'
 import DashboardPage from './pages/DashboardPage'
 import SectionPage from './pages/SectionPage'
 import LoginPage from './pages/auth/LoginPage'
@@ -22,39 +22,36 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Public routes */}
+        {/* Public landing page */}
+        <Route path="/" element={<LandingPage />} />
+
+        {/* Authentication routes */}
         <Route element={<GuestRoute />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
 
-        {/* Authenticated application routes */}
+        {/* Authenticated application */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
-            <Route
-              index
-              element={<Navigate to="/dashboard" replace />}
-            />
-
-            {/* Routes available to all recognized roles */}
             <Route element={<RoleRoute allowedRoles={ALL_ROLES} />}>
               <Route
-                path="dashboard"
+                path="/dashboard"
                 element={<DashboardPage />}
               />
 
               <Route
-                path="farms"
+                path="/farms"
                 element={
                   <SectionPage
                     title="My Farms"
-                    description="Manage farm information and infrastructure."
+                    description="Manage farms and livestock hosting facilities."
                   />
                 }
               />
 
               <Route
-                path="livestock"
+                path="/livestock"
                 element={
                   <SectionPage
                     title="Livestock"
@@ -64,17 +61,17 @@ function App() {
               />
 
               <Route
-                path="boarding"
+                path="/boarding"
                 element={
                   <SectionPage
                     title="Boarding"
-                    description="Manage livestock boarding requests and agreements."
+                    description="Manage livestock hosting requests and agreements."
                   />
                 }
               />
 
               <Route
-                path="settings"
+                path="/settings"
                 element={
                   <SectionPage
                     title="Settings"
@@ -84,10 +81,9 @@ function App() {
               />
             </Route>
 
-            {/* Farmer-only routes */}
             <Route element={<RoleRoute allowedRoles={['farmer']} />}>
               <Route
-                path="investments"
+                path="/investments"
                 element={
                   <SectionPage
                     title="Investments"
@@ -97,10 +93,9 @@ function App() {
               />
             </Route>
 
-            {/* Farm manager-only routes */}
             <Route element={<RoleRoute allowedRoles={['manager']} />}>
               <Route
-                path="animal-care"
+                path="/animal-care"
                 element={
                   <SectionPage
                     title="Animal Care"
@@ -110,10 +105,9 @@ function App() {
               />
             </Route>
 
-            {/* Administrator-only routes */}
             <Route element={<RoleRoute allowedRoles={['admin']} />}>
               <Route
-                path="users"
+                path="/users"
                 element={
                   <SectionPage
                     title="Users"
@@ -123,7 +117,7 @@ function App() {
               />
 
               <Route
-                path="reports"
+                path="/reports"
                 element={
                   <SectionPage
                     title="Reports"
@@ -136,10 +130,7 @@ function App() {
         </Route>
 
         {/* Unknown routes */}
-        <Route
-          path="*"
-          element={<Navigate to="/dashboard" replace />}
-        />
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )

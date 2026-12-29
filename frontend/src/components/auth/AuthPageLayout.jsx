@@ -18,7 +18,7 @@ function AuthPageLayout({
           </Link>
 
           <p className="mt-2 text-sm text-slate-500">
-            Livestock infrastructure management
+            Livestock Hosting Services
           </p>
         </div>
 

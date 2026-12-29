@@ -32,7 +32,7 @@ function Sidebar({ role, isOpen, onClose }) {
                 Partner LiveFarms
               </h1>
               <p className="text-xs text-slate-500">
-                Livestock Infrastructure
+                Livestock Hosting Services
               </p>
             </div>
           </div>
@@ -83,7 +83,7 @@ function Sidebar({ role, isOpen, onClose }) {
     Partner LiveFarms
   </p>
   <p className="mt-1 text-xs font-medium text-slate-600">
-    Livestock Infrastructure Platform
+    Livestock Hosting Services
   </p>
 </div>
       </aside>
