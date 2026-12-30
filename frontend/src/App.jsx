@@ -15,6 +15,7 @@ import DashboardPage from './pages/DashboardPage'
 import SectionPage from './pages/SectionPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
+import FarmsPage from './pages/FarmsPage'
 
 const ALL_ROLES = ['farmer', 'manager', 'admin']
 
@@ -42,12 +43,7 @@ function App() {
 
               <Route
                 path="/farms"
-                element={
-                  <SectionPage
-                    title="My Farms"
-                    description="Manage farms and livestock hosting facilities."
-                  />
-                }
+                element={<FarmsPage />}
               />
 
               <Route

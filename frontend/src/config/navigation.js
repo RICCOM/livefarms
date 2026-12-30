@@ -13,7 +13,7 @@ import {
 export const NAVIGATION_BY_ROLE = {
   farmer: [
     { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { label: 'My Farms', path: '/farms', icon: Sprout },
+    { label: 'Find Hosting Farms', path: '/farms', icon: Sprout },
     { label: 'My Livestock', path: '/livestock', icon: Beef },
     { label: 'Hosting Requests', path: '/boarding', icon: ClipboardList },
     { label: 'Investments', path: '/investments', icon: Wallet },
