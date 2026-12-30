@@ -349,3 +349,165 @@ def test_farmer_cannot_access_assigned_farms_endpoint(
     )
 
     assert response.status_code == 403
+
+
+
+def test_farmer_can_discover_active_farms_with_available_capacity(
+    client, records
+):
+    token = login_and_get_token(
+        client,
+        records["other_farmer"].email,
+    )
+
+    response = client.get(
+        "/api/v1/farms/discover",
+        headers=auth_headers(token),
+    )
+
+    assert response.status_code == 200
+    assert response.json["total"] == 1
+
+    farms = response.json["farms"]
+
+    assert len(farms) == 1
+    assert farms[0]["id"] == records["farm"].id
+    assert farms[0]["name"] == "Meru Dairy Farm"
+    assert farms[0]["county"] == "Meru"
+    assert farms[0]["available_capacity"] == 80
+
+
+def test_discovery_includes_farms_without_configured_monthly_rate(
+    client, records
+):
+    token = login_and_get_token(
+        client,
+        records["other_farmer"].email,
+    )
+
+    response = client.get(
+        "/api/v1/farms/discover",
+        headers=auth_headers(token),
+    )
+
+    assert response.status_code == 200
+
+    farm = response.json["farms"][0]
+
+    assert farm["monthly_rate"] is None
+    assert farm["currency"] == "KES"
+
+
+
+def test_discovery_excludes_active_farms_without_available_capacity(
+    client, records, app
+):
+    with app.app_context():
+        full_farm = Farm(
+            owner_id=records["owner"].id,
+            name="Full Farm",
+            county="Meru",
+            town="Maua",
+            capacity=10,
+            available_capacity=0,
+            status="active",
+        )
+
+        db.session.add(full_farm)
+        db.session.commit()
+        full_farm_id = full_farm.id
+
+    token = login_and_get_token(
+        client,
+        records["other_farmer"].email,
+    )
+
+    response = client.get(
+        "/api/v1/farms/discover",
+        headers=auth_headers(token),
+    )
+
+    assert response.status_code == 200
+
+    farm_ids = [
+        farm["id"]
+        for farm in response.json["farms"]
+    ]
+
+    assert records["farm"].id in farm_ids
+    assert full_farm_id not in farm_ids
+
+
+def test_discovery_excludes_private_farm_fields(
+    client, records
+):
+    token = login_and_get_token(
+        client,
+        records["other_farmer"].email,
+    )
+
+    response = client.get(
+        "/api/v1/farms/discover",
+        headers=auth_headers(token),
+    )
+
+    assert response.status_code == 200
+
+    farm = response.json["farms"][0]
+
+    private_fields = {
+        "owner_id",
+        "physical_address",
+        "status",
+        "manager_assignments",
+        "rate_history",
+    }
+
+    assert private_fields.isdisjoint(farm.keys())
+
+
+@pytest.mark.parametrize("role", ["manager", "admin"])
+def test_non_farmer_cannot_discover_hosting_farms(
+    client, records, role
+):
+    token = login_and_get_token(
+        client,
+        records[role].email,
+    )
+
+    response = client.get(
+        "/api/v1/farms/discover",
+        headers=auth_headers(token),
+    )
+
+    assert response.status_code == 403
+
+
+def test_discovery_endpoint_requires_authentication(client):
+    response = client.get("/api/v1/farms/discover")
+
+    assert response.status_code == 401
+
+
+def test_discovery_returns_empty_list_when_no_farms_are_available(
+    client, records, app
+):
+    with app.app_context():
+        Farm.query.update(
+            {Farm.available_capacity: 0}
+        )
+        db.session.commit()
+
+    token = login_and_get_token(
+        client,
+        records["other_farmer"].email,
+    )
+
+    response = client.get(
+        "/api/v1/farms/discover",
+        headers=auth_headers(token),
+    )
+
+    assert response.status_code == 200
+    assert response.json["farms"] == []
+    assert response.json["total"] == 0

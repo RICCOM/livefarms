@@ -14,8 +14,8 @@ export const NAVIGATION_BY_ROLE = {
   farmer: [
     { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { label: 'My Farms', path: '/farms', icon: Sprout },
-    { label: 'Livestock', path: '/livestock', icon: Beef },
-    { label: 'Boarding', path: '/boarding', icon: ClipboardList },
+    { label: 'My Livestock', path: '/livestock', icon: Beef },
+    { label: 'Hosting Requests', path: '/boarding', icon: ClipboardList },
     { label: 'Investments', path: '/investments', icon: Wallet },
     { label: 'Settings', path: '/settings', icon: Settings },
   ],
@@ -23,9 +23,9 @@ export const NAVIGATION_BY_ROLE = {
   manager: [
     { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     { label: 'Assigned Farms', path: '/farms', icon: Sprout },
-    { label: 'Boarded Livestock', path: '/livestock', icon: Beef },
+    { label: 'Hosted Livestock', path: '/livestock', icon: Beef },
     { label: 'Animal Care', path: '/animal-care', icon: HeartPulse },
-    { label: 'Boarding', path: '/boarding', icon: ClipboardList },
+    { label: 'Boarding Requests', path: '/boarding', icon: ClipboardList },
     { label: 'Settings', path: '/settings', icon: Settings },
   ],
 
@@ -34,7 +34,7 @@ export const NAVIGATION_BY_ROLE = {
     { label: 'Users', path: '/users', icon: Users },
     { label: 'Farms', path: '/farms', icon: Sprout },
     { label: 'Livestock', path: '/livestock', icon: Beef },
-    { label: 'Boarding', path: '/boarding', icon: ClipboardList },
+    { label: 'Boarding Oversight', path: '/boarding', icon: ClipboardList },
     { label: 'Reports', path: '/reports', icon: BarChart3 },
     { label: 'Settings', path: '/settings', icon: Settings },
   ],

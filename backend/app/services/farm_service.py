@@ -40,7 +40,36 @@ def get_assigned_farms(manager):
         for assignment in assignments
         if assignment.farm is not None
     ]
+def discover_hosting_farms(actor):
+    """
+    Return active farms with available hosting capacity.
 
+    Discovery is available to active farmer accounts.
+    It does not grant access to private farm-management details.
+    """
+
+    if actor is None or not actor.is_active:
+        raise FarmAccessDeniedError(
+            "Your account is inactive or unavailable."
+        )
+
+    if actor.role != "farmer":
+        raise FarmAccessDeniedError(
+            "Only farmers can discover hosting farms."
+        )
+
+    return (
+        Farm.query
+        .filter(
+            Farm.status == "active",
+            Farm.available_capacity > 0,
+        )
+        .order_by(
+            Farm.county.asc(),
+            Farm.name.asc(),
+        )
+        .all()
+    )
 
 def get_farm_details(user, farm_id):
     """

@@ -1,10 +1,24 @@
 import { LogOut, Menu } from 'lucide-react'
 
 function Topbar({ role, user, onLogout, onMenuClick }) {
-  const roleLabels = {
-    farmer: 'Farmer workspace',
-    manager: 'Farm manager workspace',
-    admin: 'Administrator workspace',
+  const roleContent = {
+    farmer: {
+      title: 'Farmer workspace',
+      description: 'Manage your livestock and farm hosting activities',
+    },
+    manager: {
+      title: 'Farm manager workspace',
+      description: 'Coordinate assigned farms and hosted livestock care',
+    },
+    admin: {
+      title: 'Administrator workspace',
+      description: 'Oversee Partner LiveFarms operations',
+    },
+  }
+
+  const currentRole = roleContent[role] ?? {
+    title: 'Workspace',
+    description: 'Livestock Hosting Services',
   }
 
   const fullName = [
@@ -31,11 +45,11 @@ function Topbar({ role, user, onLogout, onMenuClick }) {
 
         <div>
           <h2 className="text-sm font-semibold text-slate-800">
-            {roleLabels[role] ?? 'Workspace'}
+            {currentRole.title}
           </h2>
 
           <p className="mt-1 text-xs text-slate-500">
-            Manage your livestock operations
+            {currentRole.description}
           </p>
         </div>
       </div>

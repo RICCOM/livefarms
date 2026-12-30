@@ -15,6 +15,7 @@ from app.services.farm_pricing_service import (
 from app.extensions import db
 from app.models.user import User
 from app.services.farm_service import (
+    discover_hosting_farms,
     FarmAccessDeniedError,
     FarmNotFoundError,
     get_assigned_farms,
@@ -58,6 +59,28 @@ def serialize_farm(farm):
         ),
     }
 
+
+def serialize_discoverable_farm(farm):
+    """Return limited information for farm discovery."""
+
+    return {
+        "id": farm.id,
+        "name": farm.name,
+        "description": farm.description,
+        "county": farm.county,
+        "town": farm.town,
+        "facilities": farm.facilities,
+        "capacity": farm.capacity,
+        "available_capacity": farm.available_capacity,
+        "monthly_rate": (
+            str(farm.monthly_rate)
+            if farm.monthly_rate is not None
+            else None
+        ),
+        "currency": farm.currency,
+    }
+
+
 def serialize_farm_pricing(farm):
     """Serialize the current farm pricing configuration."""
 
@@ -100,6 +123,28 @@ def serialize_rate_history(history):
             if history.created_at else None
         ),
     }
+
+
+@farms_bp.route("/farms/discover", methods=["GET"])
+@role_required(ROLE_FARMER)
+def discover_farms():
+    """Discover active farms with available hosting capacity."""
+
+    actor = get_current_actor()
+
+    try:
+        farms = discover_hosting_farms(actor)
+
+        return jsonify({
+            "farms": [
+                serialize_discoverable_farm(farm)
+                for farm in farms
+            ],
+            "total": len(farms),
+        }), 200
+
+    except FarmAccessDeniedError as error:
+        return jsonify({"error": str(error)}), 403
 @farms_bp.route("/farms/assigned", methods=["GET"])
 @role_required(ROLE_FARM_MANAGER)
 def list_assigned_farms():
