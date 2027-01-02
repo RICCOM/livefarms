@@ -16,6 +16,7 @@ import SectionPage from './pages/SectionPage'
 import LoginPage from './pages/auth/LoginPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import FarmsPage from './pages/FarmsPage'
+import BoardingPage from './pages/BoardingPage'
 
 const ALL_ROLES = ['farmer', 'manager', 'admin']
 
@@ -58,12 +59,7 @@ function App() {
 
               <Route
                 path="/boarding"
-                element={
-                  <SectionPage
-                    title="Boarding"
-                    description="Manage livestock hosting requests and agreements."
-                  />
-                }
+                element={<BoardingPage />}
               />
 
               <Route
